@@ -1,0 +1,17 @@
+﻿name = "x-tweet-deleter-license-api"
+main = "src/index.js"
+compatibility_date = "2026-02-23"
+
+# D1 database binding
+[[d1_databases]]
+binding = "DB"
+database_name = "xtd-license-db"
+database_id = "e1d51878-c786-48d9-a670-8473ecdbed50"
+
+[vars]
+# Stripe Price ID for Pro plan
+STRIPE_PRO_PRICE_ID = "price_1T4Cd73Y6tHN5yJ05dgVnd7Z"
+# License key prefix
+LICENSE_KEY_PREFIX = "XTD-PRO"
+ALLOWED_ORIGIN = "https://x-tweet-deleter-website.pages.dev"
+

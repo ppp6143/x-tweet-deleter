@@ -1,0 +1,165 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      width: 350px;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+    h2 {
+      margin: 0 0 15px 0;
+      font-size: 18px;
+    }
+    .section {
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #eee;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 13px;
+      color: #333;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font: inherit;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    #startBtn { background: #1d9bf0; color: white; }
+    #startBtn:hover { background: #1a8cd8; }
+    #stopBtn { background: #f4212e; color: white; display: none; }
+    .status {
+      padding: 10px;
+      background: #f0f0f0;
+      border-radius: 4px;
+      font-size: 13px;
+      display: none;
+      white-space: pre-wrap;
+    }
+    .warning {
+      background: #fff3cd;
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-bottom: 15px;
+      border-left: 3px solid #ffc107;
+      line-height: 1.5;
+    }
+    .subtle {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.5;
+      margin-top: -4px;
+      margin-bottom: 10px;
+    }
+    .licenseRow { display: flex; gap: 8px; }
+    .licenseRow input { margin-bottom: 0; flex: 1; }
+    .licenseBtn {
+      width: auto;
+      padding: 8px 12px;
+      margin-bottom: 0;
+      font-size: 12px;
+      border: 1px solid #ddd;
+      background: #fff;
+      color: #333;
+      font-weight: 600;
+    }
+    .licenseBtn.secondary { background: #f7f7f7; }
+    .planBadge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: #eef6ff;
+      color: #1d70b8;
+    }
+    .planBadge.pro { background: #fff4db; color: #a15c00; }
+    .featureLock {
+      color: #a15c00;
+      font-size: 12px;
+      margin-top: -6px;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <h2>X Tweet Deleter</h2>
+
+  <div class="warning">
+    削除 / RT解除は元に戻せません。まずは少量・標準速度で試し、必要に応じてPro版をご利用ください。
+  </div>
+
+  <div class="section">
+    <div id="planBadge" class="planBadge">FREE</div>
+    <div id="planStatus" class="subtle">無料版: 1日50件まで / 標準速度のみ</div>
+    <div id="dailyQuota" class="subtle">本日の残り: 読み込み中...</div>
+
+    <label>Proライセンスキー</label>
+    <div class="licenseRow">
+      <input type="text" id="licenseKey" placeholder="例: XTD-PRO-XXXX-XXXX">
+      <button id="activateLicenseBtn" class="licenseBtn" type="button">有効化</button>
+    </div>
+    <div class="subtle">購入後に発行された Pro ライセンスキーを入力してください。</div>
+    <button id="clearLicenseBtn" class="licenseBtn secondary" type="button">ライセンス解除</button>
+  </div>
+
+  <div class="section">
+    <label>削除速度</label>
+    <select id="speed">
+      <option value="5000">安全（5〜10秒ランダム）</option>
+      <option value="3000">標準（3〜6秒ランダム）</option>
+      <option value="1000">高速（1〜2秒ランダム）</option>
+    </select>
+    <div id="speedLockNote" class="featureLock" style="display:none;">無料版では標準速度のみ利用できます</div>
+
+    <label>削除対象</label>
+    <select id="deleteMode">
+      <option value="all">すべて削除</option>
+      <option value="date">日付指定</option>
+      <option value="keyword">キーワード削除</option>
+    </select>
+    <div id="dateLockNote" class="featureLock" style="display:none;">日付指定はPro版の機能です</div>
+    <div id="keywordLockNote" class="featureLock" style="display:none;">キーワード削除はPro版の機能です</div>
+
+    <div id="dateSection" style="display:none; margin-top: 10px;">
+      <label>この日付まで削除（この日付以前のポストを対象）</label>
+      <input type="date" id="targetDate">
+    </div>
+
+    <div id="keywordSection" style="display:none; margin-top: 10px;">
+      <label>含めるキーワード（改行またはカンマ区切り）</label>
+      <textarea id="keywordInput" rows="3" placeholder="例: giveaway, 懸賞"></textarea>
+      <label>除外キーワード（任意 / 改行またはカンマ区切り）</label>
+      <textarea id="excludeKeywordInput" rows="3" placeholder="例: テスト, 下書き"></textarea>
+      <div class="subtle">含める語に一致し、かつ除外語に一致しない投稿のみ処理します（OR + NOT）</div>
+    </div>
+  </div>
+
+  <button id="startBtn">削除を開始</button>
+  <button id="stopBtn">停止</button>
+
+  <div class="status" id="status"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
